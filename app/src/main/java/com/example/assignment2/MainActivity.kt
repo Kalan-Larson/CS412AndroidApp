@@ -25,6 +25,8 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.example.assignment2.ui.theme.Assignment2Theme
 
+private const val MSE412_PERMISSION = "com.example.assignment2.MSE412"
+
 class MainActivity : ComponentActivity() {
 
     private val receiver = MyBroadcastReceiver()
@@ -32,16 +34,23 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (ActivityCompat.checkSelfPermission(
+        val permissionsToRequest = mutableListOf<String>()
+
+        if (!hasMse412Permission()) {
+            permissionsToRequest.add(MSE412_PERMISSION)
+        }
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.POST_NOTIFICATIONS
             ) != PackageManager.PERMISSION_GRANTED
         ) {
-            ActivityCompat.requestPermissions(
-                this,
-                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                1
-            )
+            permissionsToRequest.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
+        if (permissionsToRequest.isNotEmpty()) {
+            ActivityCompat.requestPermissions(this, permissionsToRequest.toTypedArray(), 1)
         }
 
         val filter = IntentFilter("com.example.MY_ACTION")
@@ -51,6 +60,17 @@ class MainActivity : ComponentActivity() {
             Assignment2Theme {
                 MainScreen(this)
             }
+        }
+    }
+
+    private fun hasMse412Permission(): Boolean {
+        return ContextCompat.checkSelfPermission(this, MSE412_PERMISSION) ==
+                PackageManager.PERMISSION_GRANTED
+    }
+
+    fun startSecondActivity(intent: Intent) {
+        if (hasMse412Permission()) {
+            startActivity(intent)
         }
     }
 
@@ -75,14 +95,14 @@ fun MainScreen(activity: MainActivity) {
 
         Button(onClick = {
             val intent = Intent(activity, SecondActivity::class.java)
-            activity.startActivity(intent)
+            activity.startSecondActivity(intent)
         }) {
             Text("Start Activity Explicitly")
         }
 
         Button(onClick = {
             val intent = Intent("com.example.assignment2.SECOND_ACTIVITY")
-            activity.startActivity(intent)
+            activity.startSecondActivity(intent)
         }) {
             Text("Start Activity Implicitly")
         }

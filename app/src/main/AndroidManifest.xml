@@ -2,6 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <permission
+        android:name="com.example.assignment2.MSE412"
+        android:label="Access software engineering challenges"
+        android:protectionLevel="dangerous" />
+
+    <uses-permission android:name="com.example.assignment2.MSE412" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -24,6 +30,7 @@
         <activity
             android:name=".SecondActivity"
             android:exported="true"
+            android:permission="com.example.assignment2.MSE412"
             android:theme="@style/Theme.Assignment2">
 
             <intent-filter>
